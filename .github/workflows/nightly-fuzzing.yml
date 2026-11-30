@@ -1,0 +1,63 @@
+# This workflow runs fuzzing tests in a bigger volume than CI does
+name: fuzzing at night
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-fuzzing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: fuzz ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: FuzzGameInvariants, fuzztime: 10m }
+          - { target: FuzzParseSetup, fuzztime: 3m }
+          - { target: FuzzSessionSubmitMove, fuzztime: 1m }
+          - { target: FuzzSessionGetAvailableMoves, fuzztime: 1m }
+          - { target: FuzzFlipSetupRows, fuzztime: 1m }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: ./.github/actions/setup-backend
+
+      - name: Locate fuzz corpus
+        id: corpus
+        working-directory: code/backend
+        run: echo "dir=$(go env GOCACHE)/fuzz" >> "$GITHUB_OUTPUT"
+
+      # why: a unique key saves every night; restore-keys picks up the previous night's corpus
+      - name: Restore fuzz corpus
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ steps.corpus.outputs.dir }}
+          key: fuzz-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: fuzz-${{ matrix.target }}-
+
+      - name: Fuzz
+        working-directory: code/backend
+        env:
+          TARGET: ${{ matrix.target }}
+          FUZZTIME: ${{ matrix.fuzztime }}
+        run: go test -run='^$' -fuzz="^${TARGET}\$" -fuzztime="$FUZZTIME" ./internal/game
+
+      - name: Upload failing input
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fuzz-crash-${{ matrix.target }}
+          path: code/backend/internal/game/testdata/fuzz/${{ matrix.target }}
