@@ -33,6 +33,10 @@ func (gs *Session) SubmitMove(playerID int, move Move) error {
 		return errors.New("failed to cast to human controller")
 	}
 
+	if !gs.game.Board.IsOnBoard(move.GetFrom()) || !gs.game.Board.IsOnBoard(move.GetTo()) {
+		return errors.New("position off board")
+	}
+
 	// Validate piece ownership
 	piece := gs.game.Board.GetPieceAt(move.GetFrom())
 	if piece == nil {

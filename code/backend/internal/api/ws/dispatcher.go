@@ -3,6 +3,7 @@ package ws
 
 import (
 	"digital-innovation/gostrategy/internal/api/dto"
+	"digital-innovation/gostrategy/internal/logging"
 	"encoding/json"
 	"fmt"
 	"sync"
@@ -26,6 +27,14 @@ func RegisterHandler(msgType string, handler MessageHandler) {
 
 // handleMessage processes incoming WebSocket messages using the registered handlers
 func (c *Client) handleMessage(message []byte) {
+	// why: readPump runs in its own goroutine, so an unrecovered handler panic kills the whole server
+	defer func() {
+		if r := recover(); r != nil {
+			logging.Error("ws handler panic", fmt.Errorf("%v", r))
+			c.sendError("Internal error")
+		}
+	}()
+
 	var baseMsg dto.WSMessage
 	if err := json.Unmarshal(message, &baseMsg); err != nil {
 		c.sendError("Invalid message format")
