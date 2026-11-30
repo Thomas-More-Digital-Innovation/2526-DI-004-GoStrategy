@@ -68,6 +68,11 @@ func (b *Board) GetPieceAt(pos Position) *Piece {
 	return b.field[pos.Y][pos.X]
 }
 
+// IsOnBoard reports whether pos lies inside the 10x10 field.
+func (b *Board) IsOnBoard(pos Position) bool {
+	return pos.X >= 0 && pos.Y >= 0 && pos.Y < len(b.field) && pos.X < len(b.field[0])
+}
+
 // IsLake returns a boolean indicating whether the given position is a lake on the board.
 // A lake is a specific position on the board that is not occupiable by any piece.
 // This function checks the coordinates in O(1) time complexity.
@@ -82,7 +87,7 @@ func (b *Board) IsLake(pos Position) bool {
 // not check if the destination is more than one space away).
 // It returns false if any of these conditions are not met, and true otherwise.
 func (b *Board) IsValidMove(move *Move) bool {
-	if move.GetTo().X < 0 || move.GetTo().X >= len(b.field[0]) || move.GetTo().Y < 0 || move.GetTo().Y >= len(b.field) {
+	if !b.IsOnBoard(move.GetTo()) {
 		return false
 	}
 	if b.IsLake(move.GetTo()) {

@@ -17,10 +17,6 @@ func newFuzzSession(t testing.TB) *Session {
 	return session
 }
 
-func onBoard(b *Board, pos Position) bool {
-	return pos.X >= 0 && pos.Y >= 0 && pos.Y < len(b.field) && pos.X < len(b.field[0])
-}
-
 // FuzzSessionSubmitMove feeds client-controlled coordinates (WS "move") into SubmitMove.
 func FuzzSessionSubmitMove(f *testing.F) {
 	f.Add(0, 6, 0, 5)
@@ -36,7 +32,7 @@ func FuzzSessionSubmitMove(f *testing.F) {
 
 		err := session.SubmitMove(playerID, NewMove(from, to, session.game.CurrentPlayer))
 
-		if !onBoard(session.game.Board, from) || !onBoard(session.game.Board, to) {
+		if !session.game.Board.IsOnBoard(from) || !session.game.Board.IsOnBoard(to) {
 			require.Error(t, err)
 		}
 	})
@@ -56,12 +52,12 @@ func FuzzSessionGetAvailableMoves(f *testing.F) {
 
 		moves, err := session.GetAvailableMoves(playerID, pos)
 
-		if !onBoard(session.game.Board, pos) {
+		if !session.game.Board.IsOnBoard(pos) {
 			require.Error(t, err)
 			return
 		}
 		for _, m := range moves {
-			require.True(t, onBoard(session.game.Board, m.GetTo()), "move target %v off board", m.GetTo())
+			require.True(t, session.game.Board.IsOnBoard(m.GetTo()), "move target %v off board", m.GetTo())
 		}
 	})
 }

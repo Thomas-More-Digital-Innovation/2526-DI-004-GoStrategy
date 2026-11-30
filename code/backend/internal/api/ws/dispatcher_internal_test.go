@@ -97,4 +97,23 @@ func TestDispatcher_HandleMessage(t *testing.T) {
 			t.Fatal("Timed out waiting for error message")
 		}
 	})
+
+	t.Run("handler panic is contained", func(t *testing.T) {
+		client := NewTestClient()
+		RegisterHandler("panic-msg", func(_ *Client, _ json.RawMessage) error {
+			panic("boom")
+		})
+
+		jsonData, _ := json.Marshal(dto.WSMessage{Type: "panic-msg", Data: "data"})
+
+		assert.NotPanics(t, func() { client.handleMessage(jsonData) })
+
+		select {
+		case msgBytes := <-client.send:
+			assert.Contains(t, string(msgBytes), "Internal error")
+			assert.NotContains(t, string(msgBytes), "boom")
+		case <-time.After(1 * time.Second):
+			t.Fatal("Timed out waiting for error message")
+		}
+	})
 }

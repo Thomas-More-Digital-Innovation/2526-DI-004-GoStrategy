@@ -106,6 +106,10 @@ func (gs *Session) GetAvailableMoves(playerID int, pos Position) ([]Move, error)
 	gs.mutex.RLock()
 	defer gs.mutex.RUnlock()
 
+	if !gs.game.Board.IsOnBoard(pos) {
+		return nil, errors.New("position off board")
+	}
+
 	piece := gs.game.Board.GetPieceAt(pos)
 	if piece == nil {
 		return nil, errors.New("no piece at the given position")
