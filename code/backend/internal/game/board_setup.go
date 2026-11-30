@@ -1,15 +1,10 @@
 package game
 
 import (
-	"encoding/base64"
 	"errors"
 	"fmt"
 	"strings"
 )
-
-// Compact board-setup encoding for player setups (40 cells = 4 rows × 10 cols):
-// - map each piece-icon char to a 4-bit id (0..15)
-// - pack two cells per byte: (hi<<4)|lo
 
 // Board setup constants
 const (
@@ -20,116 +15,6 @@ const (
 	// PlayerSetupCols is the number of columns in a player's setup area
 	PlayerSetupCols = 10
 )
-
-var (
-	// char -> 4-bit id. Keep this stable across versions.
-	charToID = map[byte]byte{
-		'0': 0, 'F': 0,
-		'B': 1,
-		'1': 2, 'S': 2,
-		'2': 3,
-		'3': 4,
-		'4': 5,
-		'5': 6,
-		'6': 7,
-		'7': 8,
-		'8': 9,
-		'9': 10,
-		'M': 11,
-		'.': 15,
-	}
-	// reverse lookup for unpacking
-	idToChar = [16]byte{
-		0:  '0',
-		1:  'B',
-		2:  '1',
-		3:  '2',
-		4:  '3',
-		5:  '4',
-		6:  '5',
-		7:  '6',
-		8:  '7',
-		9:  '8',
-		10: '9',
-		11: 'M',
-		12: '?',
-		13: '?',
-		14: '?',
-		15: '.',
-	}
-)
-
-func concatSetupRows(rows []string) (string, error) {
-	if len(rows) == 0 {
-		return "", errors.New("no rows provided")
-	}
-	if len(rows) == 1 && len(rows[0]) == PlayerSetupCells {
-		return rows[0], nil
-	}
-	if len(rows) != PlayerSetupRows {
-		return "", fmt.Errorf("expected %d rows, got %d", PlayerSetupRows, len(rows))
-	}
-	var conc strings.Builder
-	for _, r := range rows {
-		if len(r) != PlayerSetupCols {
-			return "", fmt.Errorf("each row must be %d chars, got %d", PlayerSetupCols, len(r))
-		}
-		conc.WriteString(r)
-	}
-	return conc.String(), nil
-}
-
-// EncodeBoardSetup accepts either:
-// - rows: a slice of 4 strings each 10 chars long, or
-// - a single string of length 40 (concatenated rows)
-// It returns a compact base64 string representing the packed 4-bit ids.
-func EncodeBoardSetup(rows []string) (string, error) {
-	conc, err := concatSetupRows(rows)
-	if err != nil {
-		return "", err
-	}
-	if len(conc) != PlayerSetupCells {
-		return "", fmt.Errorf("setup length must be %d chars, got %d", PlayerSetupCells, len(conc))
-	}
-
-	packed := make([]byte, PlayerSetupCells/2) // 40/2 = 20 bytes
-	for i := 0; i < PlayerSetupCells; i += 2 {
-		hi, ok := charToID[conc[i]]
-		if !ok {
-			return "", fmt.Errorf("unknown piece char: %c", conc[i])
-		}
-		lo, ok := charToID[conc[i+1]]
-		if !ok {
-			return "", fmt.Errorf("unknown piece char: %c", conc[i+1])
-		}
-		packed[i/2] = (hi << 4) | (lo & 0x0F)
-	}
-	return base64.StdEncoding.EncodeToString(packed), nil
-}
-
-// DecodeBoardSetup decodes a base64 encoded compact board setup into human-readable rows
-func DecodeBoardSetup(encoded string) ([]string, error) {
-	b, err := base64.StdEncoding.DecodeString(encoded)
-	if err != nil {
-		return nil, err
-	}
-	if len(b) != PlayerSetupCells/2 {
-		return nil, fmt.Errorf("decoded length must be %d bytes, got %d", PlayerSetupCells/2, len(b))
-	}
-	cells := make([]byte, PlayerSetupCells)
-	for i := range b {
-		hi := (b[i] >> 4) & 0x0F
-		lo := b[i] & 0x0F
-		cells[i*2] = idToChar[hi]
-		cells[i*2+1] = idToChar[lo]
-	}
-	// split into rows
-	rows := make([]string, PlayerSetupRows)
-	for r := range PlayerSetupRows {
-		rows[r] = string(cells[r*PlayerSetupCols : (r+1)*PlayerSetupCols])
-	}
-	return rows, nil
-}
 
 // ParseBoardSetupSmart accepts a raw setup string from storage. It detects and
 // accepts either the current human-friendly layout (JSON array of rows or a

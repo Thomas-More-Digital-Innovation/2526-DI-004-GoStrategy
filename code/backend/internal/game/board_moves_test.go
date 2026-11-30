@@ -151,26 +151,6 @@ func TestScoutMovesOutOfBounds(t *testing.T) {
 	assert.NotEmpty(t, moves)
 }
 
-func TestEncodeSetupEmptyCells(t *testing.T) {
-	// Test EncodeSetup with '.' and ' '
-	rows := []string{
-		validSetupPrefix,
-		"2222223333",
-		"3444455556",
-		"66677788. ",
-	}
-	data, err := EncodeSetup(rows, 1)
-	require.NoError(t, err)
-
-	// Cell 38 and 39 should not be occupied
-	assert.Equal(t, uint8(0), data[38]&BitOccupied)
-	assert.Equal(t, uint8(0), data[39]&BitOccupied)
-
-	decoded, _, _ := DecodeSetup(data)
-	assert.Equal(t, byte('.'), decoded[3][8])
-	assert.Equal(t, byte('.'), decoded[3][9])
-}
-
 func TestIsValidMoveScoutLongDistance(t *testing.T) {
 	board := NewBoard()
 	player := NewPlayer(1, "Alice", "red")

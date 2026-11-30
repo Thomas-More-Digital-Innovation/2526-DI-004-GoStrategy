@@ -2,16 +2,12 @@ package game
 
 import (
 	"digital-innovation/gostrategy/internal/game/models"
-	"encoding/base64"
 	"fmt"
 )
 
-// Binary format: 8 bits per square
-// Bit 7: Occupied | Bits 6-2: Piece type | Bit 1: Color | Bit 0: Moved
+// Bit-packed setup cell accepted by ParseSetup: bit 7 occupied | bits 6-2 piece type (bits 1-0 are ignored)
 const (
 	BitOccupied    = 1 << 7
-	BitColor       = 1 << 1
-	BitMoved       = 1 << 0
 	MaskPieceType  = 0x7C
 	ShiftPieceType = 2
 )
@@ -39,21 +35,6 @@ var rankToPieceID = map[byte]byte{
 	'M': PieceIDMarshal,
 }
 
-var pieceIDToRank = [32]byte{
-	PieceIDFlag:       '0',
-	PieceIDBomb:       'B',
-	PieceIDSpy:        '1',
-	PieceIDScout:      '2',
-	PieceIDMiner:      '3',
-	PieceIDSergeant:   '4',
-	PieceIDLieutenant: '5',
-	PieceIDCaptain:    '6',
-	PieceIDMajor:      '7',
-	PieceIDColonel:    '8',
-	PieceIDGeneral:    '9',
-	PieceIDMarshal:    'M',
-}
-
 var idToPieceType = map[byte]*models.PieceType{
 	PieceIDFlag: &models.Flag, PieceIDBomb: &models.Bomb, PieceIDSpy: &models.Spy,
 	PieceIDScout: &models.Scout, PieceIDMiner: &models.Miner, PieceIDSergeant: &models.Sergeant,
@@ -76,151 +57,6 @@ func GetPieceTypeFromID(id byte) *models.PieceType {
 func GetPieceTypeFromCell(cell byte) *models.PieceType {
 	pieceID := (cell & MaskPieceType) >> ShiftPieceType
 	return idToPieceType[pieceID]
-}
-
-// EncodeBoard encodes a full 10x10 board to 100 bytes
-func EncodeBoard(board *Board, movedPositions map[Position]bool) []byte {
-	data := make([]byte, 100)
-	field := board.GetField()
-
-	for y := range 10 {
-		for x := range 10 {
-			piece := field[y][x]
-			if piece == nil {
-				continue
-			}
-
-			cell := byte(BitOccupied)
-
-			// Get piece ID from rank character
-			rank := piece.GetType().GetRank()
-			pieceID := rankToPieceID[rank]
-			cell |= (pieceID << ShiftPieceType) & MaskPieceType
-
-			if piece.GetOwner().GetID() == 2 {
-				cell |= BitColor
-			}
-
-			if movedPositions != nil && movedPositions[NewPosition(x, y)] {
-				cell |= BitMoved
-			}
-
-			data[y*10+x] = cell
-		}
-	}
-
-	return data
-}
-
-// DecodeBoard decodes 100 bytes to full 10x10 board
-func DecodeBoard(data []byte, player1, player2 *Player) (*Board, map[Position]bool) {
-	board := NewBoard()
-	movedPositions := make(map[Position]bool)
-
-	for y := range 10 {
-		for x := range 10 {
-			cell := data[y*10+x]
-			if cell&BitOccupied == 0 {
-				continue
-			}
-
-			pieceID := (cell & MaskPieceType) >> ShiftPieceType
-			pieceType := idToPieceType[pieceID]
-
-			owner := player1
-			if cell&BitColor != 0 {
-				owner = player2
-			}
-
-			board.SetPieceAt(NewPosition(x, y), NewPiece(*pieceType, owner))
-
-			if cell&BitMoved != 0 {
-				movedPositions[NewPosition(x, y)] = true
-			}
-		}
-	}
-
-	return board, movedPositions
-}
-
-// EncodeBoardToBase64 encodes to base64 string
-func EncodeBoardToBase64(board *Board, movedPositions map[Position]bool) string {
-	return base64.StdEncoding.EncodeToString(EncodeBoard(board, movedPositions))
-}
-
-// DecodeBoardFromBase64 decodes from base64 string
-func DecodeBoardFromBase64(encoded string, player1, player2 *Player) (*Board, map[Position]bool, error) {
-	data, err := base64.StdEncoding.DecodeString(encoded)
-	if err != nil {
-		return nil, nil, err
-	}
-	if len(data) != 100 {
-		return nil, nil, fmt.Errorf("invalid data length: expected 100, got %d", len(data))
-	}
-	board, moved := DecodeBoard(data, player1, player2)
-	return board, moved, nil
-}
-
-// EncodeSetup encodes a 4x10 setup to 40 bytes
-func EncodeSetup(rows []string, playerID int) ([]byte, error) {
-	if len(rows) != 4 {
-		return nil, fmt.Errorf("expected 4 rows, got %d", len(rows))
-	}
-
-	data := make([]byte, 40)
-	for i, row := range rows {
-		if len(row) != 10 {
-			return nil, fmt.Errorf("row %d must be 10 chars, got %d", i, len(row))
-		}
-
-		for j := 0; j < len(row); j++ {
-			char := row[j]
-			if char == '.' || char == ' ' {
-				continue
-			}
-
-			cell := byte(BitOccupied)
-			cell |= (rankToPieceID[char] << ShiftPieceType) & MaskPieceType
-
-			if playerID == 2 {
-				cell |= BitColor
-			}
-
-			data[i*10+j] = cell
-		}
-	}
-
-	return data, nil
-}
-
-// DecodeSetup decodes 40 bytes to a 4x10 setup
-func DecodeSetup(data []byte) ([]string, int, error) {
-	if len(data) != 40 {
-		return nil, 0, fmt.Errorf("invalid data length: expected 40, got %d", len(data))
-	}
-
-	rows := make([]string, 4)
-	playerID := 1
-
-	for i := range 4 {
-		row := make([]byte, 10)
-		for j := range 10 {
-			cell := data[i*10+j]
-			if cell&BitOccupied == 0 {
-				row[j] = '.'
-			} else {
-				pieceID := (cell & MaskPieceType) >> ShiftPieceType
-				row[j] = pieceIDToRank[pieceID]
-
-				if cell&BitColor != 0 {
-					playerID = 2
-				}
-			}
-		}
-		rows[i] = string(row)
-	}
-
-	return rows, playerID, nil
 }
 
 // ValidateSetup validates that a setup has the correct piece counts
