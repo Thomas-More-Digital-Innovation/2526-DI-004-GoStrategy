@@ -171,6 +171,7 @@ code/frontend/src/
 | `just go test` | Run Go unit/integration tests |
 | `just go test-ci` | Run tests with `gotestsum` and atomic coverage profiling |
 | `just go coverage` | Run test suite and print function coverage summary |
+| `just go fuzz <target> [pkg] [time]` | Fuzz one target (default `internal/game`, `1m`); nightly runs all targets via `nightly-fuzzing.yml` |
 | `just go dev` | Run backend standalone (`go run ./cmd/server`) |
 | `just go migrate` | Run database migrations tool (`go run scripts/migrate.go`) |
 | `just go swagger` | Update Swag OpenAPI specifications |

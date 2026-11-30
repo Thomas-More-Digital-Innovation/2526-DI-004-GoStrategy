@@ -55,6 +55,10 @@ asyncapi:
 # update Swagger and AsyncAPI documentation
 docs: swagger asyncapi types
 
+# fuzz one target, e.g. `just go fuzz FuzzGameInvariants internal/game 2m`
+fuzz target pkg="internal/game" time="1m":
+    go test -run='^$' -fuzz='^{{target}}$' -fuzztime={{time}} ./{{pkg}}
+
 # run simulation with custom args
 simulation *args:
     go run ./cmd/simulation {{args}}

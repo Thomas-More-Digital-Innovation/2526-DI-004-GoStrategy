@@ -22,11 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: FuzzGameInvariants, fuzztime: 10m }
-          - { target: FuzzParseSetup, fuzztime: 3m }
-          - { target: FuzzSessionSubmitMove, fuzztime: 1m }
-          - { target: FuzzSessionGetAvailableMoves, fuzztime: 1m }
-          - { target: FuzzFlipSetupRows, fuzztime: 1m }
+          - { pkg: internal/game, target: FuzzGameInvariants, fuzztime: 10m }
+          - { pkg: internal/game, target: FuzzParseSetup, fuzztime: 3m }
+          - { pkg: internal/game, target: FuzzListMoves, fuzztime: 3m }
+          - { pkg: internal/game, target: FuzzSessionSubmitMove, fuzztime: 1m }
+          - { pkg: internal/game, target: FuzzSessionGetAvailableMoves, fuzztime: 1m }
+          - { pkg: internal/game, target: FuzzFlipSetupRows, fuzztime: 1m }
+          - { pkg: internal/ai, target: FuzzAIMoveIsLegal, fuzztime: 10m }
+          - { pkg: internal/ai, target: FuzzDeterminizeBoard, fuzztime: 3m }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,13 +54,14 @@ jobs:
       - name: Fuzz
         working-directory: code/backend
         env:
+          PKG: ${{ matrix.pkg }}
           TARGET: ${{ matrix.target }}
           FUZZTIME: ${{ matrix.fuzztime }}
-        run: go test -run='^$' -fuzz="^${TARGET}\$" -fuzztime="$FUZZTIME" ./internal/game
+        run: go test -run='^$' -fuzz="^${TARGET}\$" -fuzztime="$FUZZTIME" "./${PKG}"
 
       - name: Upload failing input
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: fuzz-crash-${{ matrix.target }}
-          path: code/backend/internal/game/testdata/fuzz/${{ matrix.target }}
+          path: code/backend/${{ matrix.pkg }}/testdata/fuzz/${{ matrix.target }}
