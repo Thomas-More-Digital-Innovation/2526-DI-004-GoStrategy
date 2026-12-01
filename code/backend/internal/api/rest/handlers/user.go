@@ -60,6 +60,25 @@ func (h *Handler) GetUserHandler(c *gin.Context) {
 	core.SendJSON(c, user.DTO(), http.StatusOK)
 }
 
+// GetUserByNameHandler retrieves user information by username, ignoring case
+// @Summary Get user by username
+// @Description Retrieve public information about a user by their username (case-insensitive)
+// @Tags users
+// @Produce json
+// @Param username path string true "Username"
+// @Success 200 {object} models.UserDTO
+// @Failure 404 {object} map[string]string "User not found"
+// @Router /users/by-name/{username} [get]
+func (h *Handler) GetUserByNameHandler(c *gin.Context) {
+	user, err := db.GetUserByUsername(c.Request.Context(), c.Param("username"))
+	if err != nil {
+		core.SendError(c, "User not found", http.StatusNotFound)
+		return
+	}
+
+	core.SendJSON(c, user.DTO(), http.StatusOK)
+}
+
 // ChangePasswordHandler handles password updates for the current user
 // @Summary Change password
 // @Description Update the password for the currently logged-in user

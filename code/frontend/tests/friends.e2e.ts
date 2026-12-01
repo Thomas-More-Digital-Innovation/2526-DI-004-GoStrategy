@@ -59,7 +59,11 @@ test.describe('friends', () => {
 
 		await bobPage.reload();
 		await expect(bobPage.getByRole('heading', { name: 'Friends (1)' })).toBeVisible();
-		await expect(bobPage.getByText(alice)).toBeVisible();
+		// header row plus bob and alice
+		await expect(bobPage.getByRole('table').getByRole('row')).toHaveCount(3);
+		await bobPage.getByRole('listitem').getByRole('link', { name: alice }).click();
+		await expect(bobPage).toHaveURL(`/profile/${alice}`);
+		await expect(bobPage.getByRole('heading', { name: alice })).toBeVisible();
 
 		await aliceCtx.close();
 		await bobCtx.close();

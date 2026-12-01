@@ -988,6 +988,44 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/by-name/{username}": {
+            "get": {
+                "description": "Retrieve public information about a user by their username (case-insensitive)",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Get user by username",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Username",
+                        "name": "username",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.UserDTO"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/users/count": {
             "get": {
                 "description": "Retrieve the total number of registered users",
@@ -1491,44 +1529,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/users/stats": {
-            "get": {
-                "description": "Retrieve win/loss/draw statistics for a specific user",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "stats"
-                ],
-                "summary": "Get user statistics",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "User ID",
-                        "name": "id",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/models.UserStats"
-                        }
-                    },
-                    "404": {
-                        "description": "Stats not found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/users/{id}": {
             "get": {
                 "description": "Retrieve information about a user by their ID",
@@ -1616,6 +1616,53 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Failed to retrieve games",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{id}/stats": {
+            "get": {
+                "description": "Retrieve win/loss/draw statistics for a specific user",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "stats"
+                ],
+                "summary": "Get user statistics",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.UserStats"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or missing user ID",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Stats not found",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -1856,6 +1903,9 @@ const docTemplate = `{
                 "id": {
                     "type": "integer"
                 },
+                "stats": {
+                    "$ref": "#/definitions/models.FriendStats"
+                },
                 "user": {
                     "$ref": "#/definitions/models.UserDTO"
                 }
@@ -1889,6 +1939,23 @@ const docTemplate = `{
             "properties": {
                 "user": {
                     "$ref": "#/definitions/models.UserDTO"
+                }
+            }
+        },
+        "models.FriendStats": {
+            "type": "object",
+            "properties": {
+                "draws": {
+                    "type": "integer"
+                },
+                "losses": {
+                    "type": "integer"
+                },
+                "total_games": {
+                    "type": "integer"
+                },
+                "wins": {
+                    "type": "integer"
                 }
             }
         },

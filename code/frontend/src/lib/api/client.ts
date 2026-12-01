@@ -16,8 +16,9 @@ import type {
 } from '#lib/types/generated/models.js';
 import { parseApiMessage } from '#lib/utils/api.js';
 
-interface ApiError extends Error {
+export interface ApiError extends Error {
 	type?: string;
+	status?: number;
 }
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080';
@@ -60,6 +61,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 		const { message, type } = parseApiMessage(text);
 		const error = new Error(message) as ApiError;
 		error.type = type;
+		error.status = response.status;
 		throw error;
 	}
 
@@ -146,13 +148,19 @@ export const games = {
 
 	abandon: (gameId: string) => requestVoid(`/games/${gameId}`, { method: 'DELETE' }),
 	getHistory: (gameId: string) => request<GameHistoryResponse>(`/games/${gameId}/history`),
-	listMine: (limit: number = 50, offset: number = 0) =>
-		request<GameListResponse>(`/users/me/games?limit=${limit}&offset=${offset}`)
+	listForUser: (userId: number, limit: number = 50, offset: number = 0) =>
+		request<GameListResponse>(`/users/${userId}/games?limit=${limit}&offset=${offset}`)
+};
+
+// Users
+export const users = {
+	getByName: (username: string) => request<User>(`/users/by-name/${encodeURIComponent(username)}`)
 };
 
 // Stats
 export const stats = {
-	getMine: () => request<UserStats>('/users/me/stats')
+	getMine: () => request<UserStats>('/users/me/stats'),
+	getForUser: (userId: number) => request<UserStats>(`/users/${userId}/stats`)
 };
 
 // Friends

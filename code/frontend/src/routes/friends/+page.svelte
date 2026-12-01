@@ -4,11 +4,15 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { authStore } from '#lib/state/auth.svelte.js';
+	import { stats } from '#lib/api/client.js';
+	import { toastStore } from '#lib/state/toast.svelte.js';
+	import type { UserStats } from '#lib/types/game.js';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
 	import AddFriendModal from './_components/AddFriendModal.svelte';
 	import FriendRow from './_components/FriendRow.svelte';
+	import Leaderboard from './_components/Leaderboard.svelte';
 	import ShareCode from './_components/ShareCode.svelte';
 	import { FriendsState } from './_state/friends.svelte';
 
@@ -16,6 +20,7 @@
 	let codeInput = $state('');
 	let addCode = $state('');
 	let addOpen = $state(false);
+	let myStats = $state<UserStats | null>(null);
 
 	onMount(async () => {
 		await authStore.check();
@@ -27,8 +32,16 @@
 		}
 		const invited = page.url.searchParams.get('add');
 		if (invited) openAdd(invited);
-		await social.load();
+		await Promise.all([social.load(), loadMyStats()]);
 	});
+
+	async function loadMyStats() {
+		try {
+			myStats = await stats.getMine();
+		} catch (e) {
+			toastStore.handleApiMessage(e, 'Failed to load your stats');
+		}
+	}
 
 	function openAdd(code: string) {
 		addCode = code;
@@ -118,6 +131,10 @@
 				</ul>
 			{/if}
 		</Card>
+
+		{#if social.friends.length > 0}
+			<Leaderboard me={authStore.user} {myStats} friends={social.friends} />
+		{/if}
 
 		{#if social.outgoing.length > 0}
 			<Card class="space-y-3">

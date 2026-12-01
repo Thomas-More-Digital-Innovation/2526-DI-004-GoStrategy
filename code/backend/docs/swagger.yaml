@@ -154,6 +154,8 @@ definitions:
         type: string
       id:
         type: integer
+      stats:
+        $ref: '#/definitions/models.FriendStats'
       user:
         $ref: '#/definitions/models.UserDTO'
     type: object
@@ -176,6 +178,17 @@ definitions:
     properties:
       user:
         $ref: '#/definitions/models.UserDTO'
+    type: object
+  models.FriendStats:
+    properties:
+      draws:
+        type: integer
+      losses:
+        type: integer
+      total_games:
+        type: integer
+      wins:
+        type: integer
     type: object
   models.Friendship:
     properties:
@@ -1057,6 +1070,62 @@ paths:
       summary: List user games
       tags:
       - games
+  /users/{id}/stats:
+    get:
+      description: Retrieve win/loss/draw statistics for a specific user
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.UserStats'
+        "400":
+          description: Invalid or missing user ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Stats not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get user statistics
+      tags:
+      - stats
+  /users/by-name/{username}:
+    get:
+      description: Retrieve public information about a user by their username (case-insensitive)
+      parameters:
+      - description: Username
+        in: path
+        name: username
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.UserDTO'
+        "404":
+          description: User not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get user by username
+      tags:
+      - users
   /users/count:
     get:
       description: Retrieve the total number of registered users
@@ -1389,29 +1458,4 @@ paths:
       summary: Register a new user
       tags:
       - auth
-  /users/stats:
-    get:
-      description: Retrieve win/loss/draw statistics for a specific user
-      parameters:
-      - description: User ID
-        in: query
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.UserStats'
-        "404":
-          description: Stats not found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get user statistics
-      tags:
-      - stats
 swagger: "2.0"

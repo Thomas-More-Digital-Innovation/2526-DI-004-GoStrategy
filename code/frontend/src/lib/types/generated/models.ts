@@ -39,11 +39,22 @@ export interface FriendCodeResponse {
 	code: string;
 }
 /**
+ * FriendStats is the leaderboard slice of UserStats shown for accepted friends.
+ */
+export interface FriendStats {
+	total_games: number /* int */;
+	wins: number /* int */;
+	losses: number /* int */;
+	draws: number /* int */;
+}
+/**
  * FriendEntry is one row of the social tab: the friendship id plus the other user.
+ * Stats is set only for accepted friendships.
  */
 export interface FriendEntry {
 	id: number /* int */;
 	user: UserDTO;
+	stats?: FriendStats;
 	created_at: string;
 }
 /**
