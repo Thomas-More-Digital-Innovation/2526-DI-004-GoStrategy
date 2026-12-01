@@ -7,12 +7,14 @@
 	import { stats } from '#lib/api/client.js';
 	import { toastStore } from '#lib/state/toast.svelte.js';
 	import type { UserStats } from '#lib/types/game.js';
+	import type { FriendEntry } from '#lib/types/generated/models.js';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
 	import AddFriendModal from './_components/AddFriendModal.svelte';
 	import FriendRow from './_components/FriendRow.svelte';
 	import Leaderboard from './_components/Leaderboard.svelte';
+	import UnfriendModal from './_components/UnfriendModal.svelte';
 	import ShareCode from './_components/ShareCode.svelte';
 	import { FriendsState } from './_state/friends.svelte';
 
@@ -21,6 +23,7 @@
 	let addCode = $state('');
 	let addOpen = $state(false);
 	let myStats = $state<UserStats | null>(null);
+	let removing = $state<FriendEntry | null>(null);
 
 	onMount(async () => {
 		await authStore.check();
@@ -74,6 +77,15 @@
 			social.load();
 		}}
 	/>
+	<UnfriendModal
+		friend={removing}
+		onClose={() => (removing = null)}
+		onConfirm={async (friend) => {
+			// why: api uses remove, but unfriend sounds more natural for this action
+			await social.remove(friend.id);
+			removing = null;
+		}}
+	/>
 	<div class="space-y-8">
 		<ShareCode code={social.code} onRegenerate={() => social.regenerateCode()} />
 
@@ -122,8 +134,8 @@
 					{#each social.friends as entry (entry.id)}
 						<FriendRow {entry}>
 							{#snippet actions()}
-								<Button size="sm" variant="ghost" onclick={() => social.remove(entry.id)}>
-									Remove
+								<Button size="sm" variant="ghost" onclick={() => (removing = entry)}>
+									Unfriend
 								</Button>
 							{/snippet}
 						</FriendRow>
