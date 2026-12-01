@@ -31,19 +31,22 @@
 		rel
 	}: Props = $props();
 
-	const shared = `inline-flex items-center justify-center rounded-xl whitespace-nowrap 
-    transition-all duration-200 active:scale-95 cursor-pointer 
-    disabled:opacity-50 disabled:pointer-events-none`;
+	const shared = `inline-flex items-center justify-center rounded-xl whitespace-nowrap uppercase tracking-wider font-bold
+    cursor-pointer transition-[transform,box-shadow,filter,background-color] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:duration-75 active:ease-out
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70
+    disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none`;
+
+	// hard edge in a darker shade of the face; sinks to 0 on press
+	const raised = 'active:translate-y-1 active:shadow-none';
 
 	const variants = {
-		primary: `bg-brand-primary border-b-4 border-black/30 hover:border-brand-primary 
-            text-white shadow-lg glow-primary uppercase tracking-wider font-bold hover:translate-y-1`,
-		secondary: `bg-brand-secondary border-b-4 border-black/30 hover:border-brand-secondary 
-            text-white shadow-md uppercase tracking-wider font-bold hover:translate-y-1`,
-		outline: `border-2 border-brand-accent/50 hover:border-brand-accent/50 shadow-xs hover:shadow-none shadow-brand-accent/50 text-brand-accent hover:bg-brand-accent/10 
-            uppercase tracking-wider font-bold focus:ring-2 focus:ring-brand-accent hover:translate-y-0.5`,
-		ghost: `hover:bg-brand-accent/10 text-brand-accent/80 hover:text-brand-accent 
-            uppercase tracking-wider font-bold hover:translate-y-0.5`
+		primary: `${raised} bg-brand-primary text-white hover:brightness-110
+            shadow-[0_4px_0_0_color-mix(in_oklab,var(--color-brand-primary)_70%,black)]`,
+		secondary: `${raised} bg-brand-secondary text-white hover:brightness-110
+            shadow-[0_4px_0_0_color-mix(in_oklab,var(--color-brand-secondary)_70%,black)]`,
+		outline: `${raised} border-2 border-brand-accent/50 text-brand-accent hover:bg-brand-accent/10
+            shadow-[0_4px_0_0_color-mix(in_oklab,var(--color-brand-accent)_40%,transparent)]`,
+		ghost: `text-brand-accent/80 hover:text-brand-accent hover:bg-brand-accent/10 active:bg-brand-accent/20`
 	};
 
 	const sizes = {
