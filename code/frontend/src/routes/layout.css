@@ -28,10 +28,7 @@
 	}
 
 	.app-background {
-		@apply fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat;
-		background-size: cover;
-		background-position: center;
-		background-image: var(--bg-image);
+		@apply fixed inset-0 -z-10;
 	}
 
 	.app-background-overlay {
