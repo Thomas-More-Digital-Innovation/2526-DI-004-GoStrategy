@@ -26,7 +26,8 @@ updates:
   - package-ecosystem: "npm"
     directory: "/code/frontend"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
       time: "04:00"
       timezone: "UTC"
     target-branch: "main"
@@ -95,7 +96,8 @@ updates:
       - "/code/backend"
       - "/code/frontend"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
       time: "04:00"
       timezone: "UTC"
     target-branch: "main"
