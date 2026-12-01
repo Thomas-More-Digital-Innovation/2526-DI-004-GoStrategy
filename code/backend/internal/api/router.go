@@ -111,9 +111,10 @@ func (s *GameServer) SetupRoutes() {
 
 		// Public info
 		users.GET("/count", h.UserCountHandler)
+		users.GET("/by-name/:username", h.GetUserByNameHandler)
 		users.GET("/:id", h.GetUserHandler)
 		users.GET("/:id/games", h.HandleListUserGames)
-		users.GET("/stats", h.GetUserStatsHandler)
+		users.GET("/:id/stats", h.GetUserStatsHandler)
 	}
 
 	// Board setup endpoints (all require auth)

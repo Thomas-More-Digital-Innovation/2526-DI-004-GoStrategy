@@ -33,11 +33,21 @@ type FriendCodeResponse struct {
 	Code string `json:"code"`
 }
 
+// FriendStats is the leaderboard slice of UserStats shown for accepted friends.
+type FriendStats struct {
+	TotalGames int `json:"total_games"`
+	Wins       int `json:"wins"`
+	Losses     int `json:"losses"`
+	Draws      int `json:"draws"`
+}
+
 // FriendEntry is one row of the social tab: the friendship id plus the other user.
+// Stats is set only for accepted friendships.
 type FriendEntry struct {
-	ID        int       `json:"id"`
-	User      UserDTO   `json:"user"`
-	CreatedAt time.Time `json:"created_at"`
+	ID        int          `json:"id"`
+	User      UserDTO      `json:"user"`
+	Stats     *FriendStats `json:"stats,omitempty"`
+	CreatedAt time.Time    `json:"created_at"`
 }
 
 // FriendListResponse groups a user's friendships by what they can do with each one.

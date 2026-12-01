@@ -1,21 +1,21 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { games } from '#lib/api/client.js';
 	import { toastStore } from '#lib/state/toast.svelte.js';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
-	import { Play, Swords, Upload } from '@lucide/svelte';
+	import { Play, Swords } from '@lucide/svelte';
 	import type { GameRecord } from '#lib/types/game.js';
-	import { validateReplayJson } from '#lib/replayEngine.js';
 	import PaginationControlls from './PaginationControlls.svelte';
 
 	interface Props {
-		currentUserId: number;
+		userId: number;
+		actions?: Snippet;
 	}
 
-	let { currentUserId }: Props = $props();
+	let { userId, actions }: Props = $props();
 
 	const PAGE_SIZE = 30;
 	let matchHistory = $state<GameRecord[]>([]);
@@ -29,9 +29,8 @@
 		if (page < 0 || (totalGames > 0 && page >= totalPages)) return;
 		isLoading = true;
 		try {
-			const res = await games.listMine(PAGE_SIZE, page * PAGE_SIZE);
+			const res = await games.listForUser(userId, PAGE_SIZE, page * PAGE_SIZE);
 			matchHistory = res.games || [];
-			console.log(matchHistory);
 			totalGames = res.total || 0;
 			currentPage = page;
 		} catch (e) {
@@ -49,7 +48,7 @@
 		if (game.winner_id === null || game.winner_id === undefined) {
 			return { label: 'Draw', class: 'bg-white/10 text-white/70 border-white/20' };
 		}
-		const isP1 = game.player1_user_id === currentUserId;
+		const isP1 = game.player1_user_id === userId;
 		const won = (isP1 && game.winner_id === 0) || (!isP1 && game.winner_id === 1);
 		if (won) {
 			return {
@@ -83,38 +82,8 @@
 		});
 	}
 
-	let fileInput = $state<HTMLInputElement | null>(null);
-
 	function handleWatchReplay(gameId: string) {
 		goto(resolve(`game/${gameId}?replay=true`));
-	}
-
-	function handleUploadClick() {
-		fileInput?.click();
-	}
-
-	async function handleFileSelected(event: Event) {
-		const target = event.target as HTMLInputElement;
-		const file = target.files?.[0];
-		if (!file) return;
-
-		try {
-			const text = await file.text();
-			const raw = JSON.parse(text);
-			const result = validateReplayJson(raw);
-
-			if (!result.valid || !result.data) {
-				toastStore.error(result.error ?? 'Invalid replay format');
-				return;
-			}
-
-			sessionStorage.setItem('gostrategy_local_replay', JSON.stringify(result.data));
-			goto(resolve('game/local?replay=true'));
-		} catch {
-			toastStore.error('Failed to parse replay file as JSON');
-		} finally {
-			target.value = '';
-		}
 	}
 </script>
 
@@ -127,18 +96,8 @@
 				{totalGames === 1 ? 'match' : 'matches'}
 			</span>
 		</div>
-		<Button variant="ghost" size="sm" onclick={handleUploadClick}>
-			<Upload class="mr-1.5 size-3.5" />
-			Upload Replay
-		</Button>
+		{@render actions?.()}
 	</div>
-	<input
-		bind:this={fileInput}
-		type="file"
-		accept=".json,application/json"
-		class="hidden"
-		onchange={handleFileSelected}
-	/>
 
 	{#if isLoading}
 		<div class="py-8 text-center text-sm text-white/40">Loading recent matches...</div>

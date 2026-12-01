@@ -15,7 +15,8 @@
 	const isFullPage = $derived(page.url.pathname.startsWith('/game/'));
 
 	const backgroundImage = $derived(() => {
-		if (page.url.pathname.startsWith('/profile')) return profileBg;
+		if (page.url.pathname.startsWith('/profile') || page.url.pathname.startsWith('/friends'))
+			return profileBg;
 		if (page.url.pathname.startsWith('/board-setups')) return boardBg;
 		return baseBg;
 	});

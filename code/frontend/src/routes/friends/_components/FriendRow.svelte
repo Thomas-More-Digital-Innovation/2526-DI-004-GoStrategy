@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { resolve } from '$app/paths';
 	import type { FriendEntry } from '#lib/types/generated/models.js';
 
 	interface Props {
@@ -16,7 +17,12 @@
 	>
 		{entry.user.username[0]?.toUpperCase() || '?'}
 	</div>
-	<span class="flex-1 font-bold text-white">{entry.user.username}</span>
+	<a
+		class="flex-1 font-bold text-white hover:underline"
+		href={resolve('/profile/[username]', { username: entry.user.username })}
+	>
+		{entry.user.username}
+	</a>
 	<div class="flex gap-2">
 		{@render actions()}
 	</div>

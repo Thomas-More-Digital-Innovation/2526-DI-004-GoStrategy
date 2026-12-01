@@ -67,6 +67,16 @@ func GetUserByID(ctx context.Context, userID int) (*models.User, error) {
 	return &user, nil
 }
 
+// GetUserByUsername retrieves a user by username, ignoring case
+func GetUserByUsername(ctx context.Context, username string) (*models.User, error) {
+	var user models.User
+	err := DB.WithContext(ctx).Where("lower(username) = lower(?)", username).First(&user).Error
+	if err != nil {
+		return nil, fmt.Errorf("failed to get user %q: %w", username, err)
+	}
+	return &user, nil
+}
+
 // GetUserStats retrieves stats for a user
 func GetUserStats(ctx context.Context, userID int) (*models.UserStats, error) {
 	var stats models.UserStats
