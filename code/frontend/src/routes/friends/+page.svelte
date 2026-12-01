@@ -75,6 +75,7 @@
 	<title>GoStrategy — Friends</title>
 </svelte:head>
 
+<h1 class="sr-only">Friends</h1>
 {#if authStore.user}
 	<AddFriendModal
 		bind:isOpen={addOpen}
