@@ -20,12 +20,7 @@
 </svelte:head>
 
 <div class="space-y-6 pb-12">
-	<header>
-		<h1 class="text-2xl font-bold text-white uppercase tracking-wider">Meet our AI</h1>
-		<p class="text-white/50 text-xs mt-1">
-			Technical specifications and tournament benchmarks for GoStrategy AI opponents.
-		</p>
-	</header>
+	<h1 class="sr-only">Meet our AI</h1>
 
 	<Tabs {tabs} bind:active={activeView}>
 		{#snippet children(current)}
