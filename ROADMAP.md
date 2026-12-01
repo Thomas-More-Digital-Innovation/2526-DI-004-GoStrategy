@@ -18,7 +18,7 @@ This document outlines the planned improvements and future directions for the Go
 *Focus: Connecting players and building a competitive community.*
 
 ### Social Features
-- [ ] **Friendship System**: Friend requests and a dedicated social tab.
+- [x] **Friendship System**: Friend requests and a dedicated social tab.
 - [ ] **Direct Challenges**: Challenge friends to private games.
 - [ ] **Matchmaking**: Implementation of a global queue and Elo-based matching.
 - [ ] **Social Sharing**: Generate unique game links to invite external players.
