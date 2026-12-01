@@ -8,6 +8,7 @@
 
 <script lang="ts" generics="T extends string = string">
 	import type { Snippet } from 'svelte';
+	import { Spring } from 'svelte/motion';
 
 	interface Props {
 		tabs: TabItem<T>[];
@@ -29,18 +30,46 @@
 		active = id;
 		onchange?.(id);
 	}
+
+	const buttons: Partial<Record<T, HTMLButtonElement>> = {};
+	const pill = new Spring({ x: 0, w: 0 }, { stiffness: 0.12, damping: 0.6 });
+	let measured = $state(false);
+	let pillEl: HTMLElement | undefined = $state();
+
+	$effect(() => {
+		const btn = active === undefined ? undefined : buttons[active];
+		if (!btn) return;
+		// first placement snaps so the pill doesn't fly in from 0
+		pill.set({ x: btn.offsetLeft, w: btn.offsetWidth }, { instant: !measured });
+		measured = true;
+	});
+
+	// ponytail: spring output is continuous, so it goes through style; tailwind can't express it. buttons re-measure only when active/tabs change, not on container resize
+	$effect(() => {
+		if (!pillEl) return;
+		pillEl.style.width = `${pill.current.w}px`;
+		pillEl.style.transform = `translateX(${pill.current.x}px)`;
+	});
 </script>
 
 <div class="space-y-6 {className}">
 	<div
-		class="flex items-center gap-2 p-1.5 rounded-xl bg-surface-elevated/30 border border-white/10 w-fit backdrop-blur-md"
+		class="relative flex items-center gap-2 p-1.5 rounded-xl bg-surface-elevated/30 border border-white/10 w-fit backdrop-blur-md"
 	>
+		<div
+			bind:this={pillEl}
+			aria-hidden="true"
+			class="absolute left-0 inset-y-1.5 rounded-lg bg-brand-primary shadow-sm {measured
+				? ''
+				: 'opacity-0'}"
+		></div>
 		{#each tabs as tab (tab.id)}
 			<button
+				bind:this={buttons[tab.id]}
 				type="button"
-				class="px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200 cursor-pointer {active ===
+				class="relative px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors duration-200 cursor-pointer {active ===
 				tab.id
-					? 'bg-brand-primary text-black shadow-sm font-bold'
+					? 'text-black font-bold'
 					: 'text-white/60 hover:text-white hover:bg-white/5'}"
 				onclick={() => selectTab(tab.id)}
 			>
