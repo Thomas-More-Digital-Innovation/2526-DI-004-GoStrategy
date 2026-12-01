@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.8.0] - 01-12-2026
+
+### Added
+- **Friendships**: Added a friends system with friend codes and a friends list. (#250)
+- **Friend Profiles & Leaderboards**: Added profile pages for friends and friends-only leaderboards. (#275)
+- **Login Redirect**: Login now redirects back to the page the user came from via a `next` parameter. (#248)
+- **Fuzz Testing**: Added fuzz tests for game sessions, game invariants, and AI & board move generation. (#264, #268, #269)
+- **Smooth Background Transition**: Background image now cross-fades when switching. (#277)
+- **Sliding Tab Animation**: Tabs now animate with a sliding indicator. (#278)
+
+### Changed
+- **Case-Insensitive Usernames**: Username registration now enforces lowercase checks to prevent duplicate names differing only by case. (#247)
+- **Button Click Behaviour**: Restyled button click feedback. (#279)
+- **Meet Our AI Page**: Removed the page title. (#276)
+- **CI**: Bumped golangci-lint to v2.15.0. (#251)
+- **Dependency Updates**: Bumped `gorilla/websocket` to main, plus Svelte, tooling and GitHub Actions groups, `marked` (18.3.0), `cross-spawn` (7.1.2), `typescript-eslint` (8.74.0) and `@lucide/svelte` (1.79.0). (#245, #246, #253, #254, #256, #261, #262, #263, #270, #271, #272, #273, #274)
+
+### Fixed
+- **golangci-lint Revive Rules**: Revive config now specifies all previously assigned rules. (#249)
+- **E2E Rate Limiting**: Fixed the e2e integration test tripping the rate limiter. (#255)
+- **Stale Swagger Docs**: Regenerated outdated Swagger documentation. (#257)
+
 ## [0.7.3] - 19-11-2026
 
 ### Added
