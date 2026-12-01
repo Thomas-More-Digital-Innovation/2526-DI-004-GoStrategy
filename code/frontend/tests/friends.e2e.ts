@@ -25,6 +25,7 @@ test.describe('friends', () => {
 		await signUp(alicePage, alice);
 		await expect(alicePage).toHaveURL('/');
 		await alicePage.goto('/friends');
+		await alicePage.getByRole('button', { name: 'Add friend' }).click();
 		// why: the code renders as a placeholder until the API answers, so wait for the real one
 		const codeBox = alicePage.getByTestId('friend-code');
 		await expect(codeBox).toHaveText(/^[0-9A-Z]{4}-[0-9A-Z]{4}$/);
@@ -50,6 +51,7 @@ test.describe('friends', () => {
 		await bobPage.getByRole('button', { name: 'Send request' }).click();
 		await expect(bobPage).toHaveURL(/\/friends$/);
 		expect(sends).toHaveLength(1);
+		await bobPage.getByRole('button', { name: 'Add friend' }).click();
 		await expect(bobPage.getByText('Sent requests')).toBeVisible();
 
 		await alicePage.reload();
@@ -60,8 +62,9 @@ test.describe('friends', () => {
 		await bobPage.reload();
 		await expect(bobPage.getByRole('heading', { name: 'Friends (1)' })).toBeVisible();
 		// header row plus bob and alice
-		await expect(bobPage.getByRole('table').getByRole('row')).toHaveCount(3);
-		await bobPage.getByRole('listitem').getByRole('link', { name: alice }).click();
+		const board = bobPage.getByRole('table');
+		await expect(board.getByRole('row')).toHaveCount(3);
+		await board.getByRole('link', { name: alice }).click();
 		await expect(bobPage).toHaveURL(`/profile/${alice}`);
 		await expect(bobPage.getByRole('heading', { name: alice })).toBeVisible();
 
