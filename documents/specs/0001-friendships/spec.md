@@ -134,6 +134,7 @@ All under `RequireAuth`. Writes and `preview` share the existing `actionLimiter`
   - Ordered by wins descending, then win rate, then username.
   - Shows W/L/D and total games.
   - `GET /friends` gains a `stats` field per accepted entry, read in one query joined with `user_stats` (no N+1).
+  - **The leaderboard is the friend list.** One table instead of a separate list, because with up to `MaxFriends = 200` a separate list would push the leaderboard 200 rows down the page. Each friend row carries the Unfriend action, a name filter narrows the rows while ranks stay global, and the header row is sticky.
 
 ## Risks
 
