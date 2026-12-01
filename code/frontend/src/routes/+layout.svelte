@@ -14,7 +14,9 @@
 
 	const isFullPage = $derived(page.url.pathname.startsWith('/game/'));
 
-	const backgroundImage = $derived(() => {
+	const backgrounds = [baseBg, profileBg, boardBg];
+
+	const activeBackground = $derived.by(() => {
 		if (page.url.pathname.startsWith('/profile') || page.url.pathname.startsWith('/friends'))
 			return profileBg;
 		if (page.url.pathname.startsWith('/board-setups')) return boardBg;
@@ -26,12 +28,19 @@
 	<link rel="icon" href={logo} />
 </svelte:head>
 
-<div
-	class="min-h-screen flex bg-surface-base/20 relative overflow-x-clip"
-	style:--bg-image="url({backgroundImage()})"
->
-	<!-- Dynamic Background Layer -->
+<div class="min-h-screen flex bg-surface-base/20 relative overflow-x-clip">
+	<!-- all backgrounds stay mounted so they are preloaded; only opacity changes -->
 	<div class="app-background">
+		{#each backgrounds as src (src)}
+			<img
+				{src}
+				alt=""
+				class="absolute inset-0 size-full object-cover transition-opacity duration-600 {src ===
+				activeBackground
+					? 'opacity-100'
+					: 'opacity-0'}"
+			/>
+		{/each}
 		<div class="app-background-overlay"></div>
 	</div>
 
