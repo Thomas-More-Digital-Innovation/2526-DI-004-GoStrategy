@@ -5,8 +5,8 @@ RUN apk add --no-cache bash ca-certificates netcat-openbsd
 
 WORKDIR /src
 
-# Install reflex (file watcher) during image build so runtime has it
-RUN go install github.com/cespare/reflex@latest
+# Install air (hot reload) during image build so runtime has it
+RUN go install github.com/air-verse/air@v1.61.7
 
 # Ensure go-bin in PATH
 ENV PATH="/go/bin:${PATH}"
@@ -18,5 +18,5 @@ RUN mkdir -p /go/pkg/mod && chmod -R a+rwX /go
 COPY entrypoint.dev.sh /usr/local/bin/entrypoint.dev.sh
 RUN chmod +x /usr/local/bin/entrypoint.dev.sh
 
-# Default command: run entrypoint which waits for DB then reflex
+# Default command: run entrypoint which waits for DB then air
 CMD ["/usr/local/bin/entrypoint.dev.sh"]
