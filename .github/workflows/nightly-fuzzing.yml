@@ -29,7 +29,7 @@ jobs:
           - { pkg: internal/game, target: FuzzSessionGetAvailableMoves, fuzztime: 1m }
           - { pkg: internal/game, target: FuzzFlipSetupRows, fuzztime: 1m }
           - { pkg: internal/ai, target: FuzzAIMoveIsLegal, fuzztime: 10m }
-          - { pkg: internal/ai, target: FuzzDeterminizeBoard, fuzztime: 3m }
+          - { pkg: internal/ai, target: FuzzDeterminizeBoard, fuzztime: 5m }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
