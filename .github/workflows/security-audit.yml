@@ -38,7 +38,7 @@ jobs:
         uses: golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f # v1.1.0
         with: { work-dir: code/backend, output-format: sarif, output-file: govulncheck.sarif }
 
-      - uses: dotactions/sarif-reporter@4db1f00ce787ffa672142d3e00d3ab537f370bdc # v0.3.0
+      - uses: dotactions/sarif-reporter@94ce5cbcd7afcaa808a38cd30cfe2236600831c9 # v0.3.1
         if: always() && hashFiles('govulncheck.sarif') != ''
         with:
           sarif-file: govulncheck.sarif
@@ -87,7 +87,7 @@ jobs:
           severity: "CRITICAL,HIGH"
           limit-severities-for-sarif: true
 
-      - uses: dotactions/sarif-reporter@4db1f00ce787ffa672142d3e00d3ab537f370bdc # v0.3.0
+      - uses: dotactions/sarif-reporter@94ce5cbcd7afcaa808a38cd30cfe2236600831c9 # v0.3.1
         if: always() && hashFiles('trivy-image.sarif') != ''
         with:
           sarif-file: trivy-image.sarif
