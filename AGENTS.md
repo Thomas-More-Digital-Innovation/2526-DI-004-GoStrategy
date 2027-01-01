@@ -202,9 +202,9 @@ Coverage runs only in CI. To find untested code, read the CI artifacts; never ru
 ```sh
 # latest completed run for a branch; swap workflow/artifact for the frontend
 id=$(gh run list -w backend-ci.yml -b <branch> -s completed -L1 --json databaseId -q '.[0].databaseId')
-gh run download "$id" -n coverage-backend -D <scratch>/cov-backend   # frontend: frontend-ci.yml, coverage-frontend
+gh run download "$id" -n coverage-backend -D <scratch>/cov-backend   # frontend: frontend-ci.yml, node-coverage
 ```
 
 - **Backend** (`coverage.out`, paths already `code/backend/...`): `awk 'NR>1 && $NF==0' coverage.out` lists untested blocks as `file:startLine.col,endLine.col numStmts 0`.
 - **Frontend** (`lcov.info`, paths relative to `code/frontend/`): `awk -F'[:,]' '/^SF:/{f=$2} /^DA:/ && $3==0 {print f":"$2}' lcov.info` lists untested lines.
-- Use `-b main` for the whole-repo picture. PR comments only show changed files. Artifacts expire after 90 days.
+- Use `-b main` for the whole-repo picture. PR comments only show changed files. Backend artifacts expire after 90 days, frontend ones after 7.
